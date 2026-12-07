@@ -5,7 +5,7 @@
 ## 使い始める
 
 - Web版: <https://shuya310.github.io/pdfmerge/pdfmerge>
-- オフライン版: [最新リリース](https://github.com/shuya310/PDF-merge/releases/latest)から `pdf-merge.html` をダウンロードし、ダブルクリックで開きます。
+- オフライン版: [pdfmerge.html](https://raw.githubusercontent.com/shuya310/pdfmerge/main/pdfmerge.html) を右クリックして「リンク先を別名で保存」でダウンロードし、ダブルクリックで開きます。
 
 Web版でもファイルは送信されません。インストールや管理者権限は不要で、Chrome、Edge、Firefox、Safariで使えます。
 
