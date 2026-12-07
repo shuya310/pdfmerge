@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDF 結合</title>
+<title>オフラインでPDF結合</title>
 
 <!-- このファイル1つで動きます。外部への通信は一切ありません。
      PDF操作ライブラリ pdf-lib 1.17.1 は、ファイル末尾に埋め込んであります。 -->
@@ -19,8 +19,6 @@ body {
   color: #1a1a1a;
 }
 h1 { font-size: 1.3rem; margin: 0 0 4px; text-align: center; }
-.lang { text-align: right; margin: -12px 0 4px; }
-.lang button { padding: 2px 10px; font-size: .8rem; }
 .note { color: #666; font-size: .85rem; margin: 0 0 20px; }
 
 p { text-align: center; margin: 16px 0 0; }
@@ -40,9 +38,7 @@ button:disabled { opacity: .4; cursor: default; }
 
 /* ファイルを受け取る枠（クリックでも、ドラッグ&ドロップでも追加できる） */
 #drop { border: 2px dashed #bbb; border-radius: 8px; padding: 16px; text-align: center; }
-#drop p { margin: 0 0 8px; font-size: .9rem; color: #666; }
 #drop.over { border-color: #24478f; background: #eaf0fb; }
-#drop.over p { color: #24478f; }
 
 ol { list-style: none; margin: 0; padding: 0; }
 li {
@@ -70,7 +66,7 @@ li.dragging { position: relative; z-index: 5; border-color: #24478f; box-shadow:
 
 @media (prefers-color-scheme: dark) {
   body { background: #1c1c1e; color: #e8e8ea; }
-  .note, legend, li .no, li .pages, #drop p { color: #9a9aa0; }
+  .note, legend, li .no, li .pages { color: #9a9aa0; }
   fieldset, li { background: #26262a; border-color: #3a3a40; }
   input[type="text"], button { background: #2f2f34; border-color: #55555c; color: inherit; }
   button:hover:not(:disabled) { border-color: #9a9aa0; }
@@ -78,7 +74,6 @@ li.dragging { position: relative; z-index: 5; border-color: #24478f; box-shadow:
   #merge:hover:not(:disabled) { background: #7593dc; border-color: #7593dc; }
   #drop { border-color: #55555c; }
   #drop.over { border-color: #5b7fd4; background: #2b3450; }
-  #drop.over p { color: #9fb6ec; }
   li.dragging { border-color: #5b7fd4; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
   li.error { border-color: #d98a80; }
   li.error .pages, #status.error { color: #d98a80; }
@@ -89,27 +84,25 @@ li.dragging { position: relative; z-index: 5; border-color: #24478f; box-shadow:
 </head>
 <body>
 
-<div class="lang"><button type="button" id="lang"></button></div>
-
-<h1 data-t="title"></h1>
+<h1>オフラインでPDF結合</h1>
 
 <fieldset>
-  <legend data-t="step1"></legend>
+  <legend>1. ファイルを追加</legend>
   <div id="drop">
-    <h4 data-t="dropHere"></h4>
+    <h4>ここにPDFをドラッグ&amp;ドロップ（ウインドウのどこに落としてもOK）</h4>
     <input type="file" id="picker" accept="application/pdf" multiple>
   </div>
 </fieldset>
 
 <fieldset>
-  <legend data-t="step2"></legend>
+  <legend>2. 順番を決める（上から順に結合されます）</legend>
   <ol id="list"></ol>
-  <h4 class="note" id="hint" style="margin:0" data-t="empty"></h4>
+  <h4 class="note" id="hint" style="margin:0">まだファイルがありません。</h4>
 </fieldset>
 
 <fieldset>
-  <legend data-t="step3"></legend>
-  <label><span data-t="fileName"></span> <input type="text" id="outname"> .pdf</label>
+  <legend>3. 出力</legend>
+  <label>ファイル名 <input type="text" id="outname" value="朝N原稿"> .pdf</label>
   <div><button id="merge" disabled></button></div>
   <div id="status"></div>
 </fieldset>
@@ -129,87 +122,6 @@ var dropEl   = document.getElementById("drop");
 var mergeBtn = document.getElementById("merge");
 var outnameEl = document.getElementById("outname");
 
-// ---- 表示言語（日本語 / English） ------------------------------
-var TEXT = {
-  ja: {
-    title: "オフラインでPDF結合",
-    step1: "1. ファイルを追加",
-    dropHere: "ここにPDFをドラッグ&ドロップ（ウインドウのどこに落としてもOK）",
-    step2: "2. 順番を決める（上から順に結合されます）",
-    empty: "まだファイルがありません。",
-    step3: "3. 出力",
-    fileName: "ファイル名",
-    defaultName: "PDF_結合",
-    fallbackName: "結合資料",
-    grip: "ドラッグして並べ替え",
-    checking: "確認中",
-    pages: function (n) { return n + "ページ"; },
-    cannotOpen: "開けません（暗号化か破損）",
-    remove: "削除",
-    merge: "結合して保存",
-    mergeCount: function (files, pages) { return "結合して保存（" + files + "ファイル " + pages + "ページ）"; },
-    noPdf: "PDFファイルがありませんでした。",
-    added: function (n, skipped) { return n + "ファイルを追加しました。" + (skipped > 0 ? "（PDF以外の" + skipped + "件は無視しました）" : ""); },
-    merging: "結合しています…",
-    saved: function (name) { return name + " を保存しました。"; },
-    failed: function (msg) { return "結合に失敗しました：" + msg; },
-    switchTo: "English"
-  },
-  en: {
-    title: "Offline PDF Merge",
-    step1: "1. Add files",
-    dropHere: "Drag & drop PDFs here (anywhere on the window works)",
-    step2: "2. Set the order (merged from top to bottom)",
-    empty: "No files yet.",
-    step3: "3. Output",
-    fileName: "File name",
-    defaultName: "merged",
-    fallbackName: "merged",
-    grip: "Drag to reorder",
-    checking: "Checking…",
-    pages: function (n) { return n + (n === 1 ? " page" : " pages"); },
-    cannotOpen: "Can't open (encrypted or damaged)",
-    remove: "Remove",
-    merge: "Merge & Save",
-    mergeCount: function (files, pages) { return "Merge & Save (" + files + (files === 1 ? " file, " : " files, ") + pages + (pages === 1 ? " page)" : " pages)"); },
-    noPdf: "No PDF files found.",
-    added: function (n, skipped) { return "Added " + n + (n === 1 ? " file." : " files.") + (skipped > 0 ? " (Ignored " + skipped + " non-PDF " + (skipped === 1 ? "file)" : "files)") : ""); },
-    merging: "Merging…",
-    saved: function (name) { return "Saved " + name + "."; },
-    failed: function (msg) { return "Merge failed: " + msg; },
-    switchTo: "日本語"
-  }
-};
-
-// 前に選んだ言語 → なければブラウザの言語（日本語以外なら英語）
-var lang = savedLang() || (/^ja/i.test(navigator.language || "") ? "ja" : "en");
-var T = TEXT[lang];
-
-function savedLang() {
-  try { return TEXT[localStorage.getItem("lang")] ? localStorage.getItem("lang") : null; }
-  catch (e) { return null; }   // ブラウザによっては file:// で使えない
-}
-
-function applyLang(next) {
-  // ファイル名を書き換えていなければ、新しい言語の既定名にする
-  if (!outnameEl.value || outnameEl.value === T.defaultName) outnameEl.value = TEXT[next].defaultName;
-
-  lang = next;
-  T = TEXT[lang];
-  document.documentElement.lang = lang;
-  document.title = T.title;
-  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = T[el.dataset.t]; });
-  document.getElementById("lang").textContent = T.switchTo;
-  setStatus("");
-  render();
-}
-
-document.getElementById("lang").onclick = function () {
-  var next = lang === "ja" ? "en" : "ja";
-  try { localStorage.setItem("lang", next); } catch (e) {}
-  applyLang(next);
-};
-
 // ---- 画面の描き直し ------------------------------------------
 function render() {
   listEl.innerHTML = "";
@@ -222,7 +134,7 @@ function render() {
     var grip = document.createElement("span");
     grip.className = "grip";
     grip.textContent = "⋮⋮";
-    grip.title = T.grip;
+    grip.title = "ドラッグして並べ替え";
 
     var no = document.createElement("span");
     no.className = "no";
@@ -235,9 +147,9 @@ function render() {
 
     var pages = document.createElement("span");
     pages.className = "pages";
-    if (item.error) pages.textContent = T.cannotOpen;
-    else if (item.pages === null) pages.textContent = T.checking;
-    else pages.textContent = T.pages(item.pages);
+    if (item.error) pages.textContent = "開けません（暗号化か破損）";
+    else if (item.pages === null) pages.textContent = "確認中";
+    else pages.textContent = item.pages + "ページ";
 
     li.appendChild(grip);
     li.appendChild(no);
@@ -246,7 +158,7 @@ function render() {
     li.appendChild(makeButton("↑", i === 0, function () { swap(i, i - 1); }));
     li.appendChild(makeButton("↓", i === items.length - 1, function () { swap(i, i + 1); }));
 
-    var removeBtn = makeButton(T.remove, false, function () { items.splice(i, 1); render(); });
+    var removeBtn = makeButton("削除", false, function () { items.splice(i, 1); render(); });
     removeBtn.className = "remove";
     li.appendChild(removeBtn);
 
@@ -258,7 +170,7 @@ function render() {
 
   hintEl.hidden = items.length > 0;
   mergeBtn.disabled = ok.length === 0;
-  mergeBtn.textContent = ok.length === 0 ? T.merge : T.mergeCount(ok.length, total);
+  mergeBtn.textContent = ok.length === 0 ? "結合して保存" : "結合して保存（" + ok.length + "ファイル " + total + "ページ）";
 
   if (drag) applyDrag();   // 並べ替え中なら、つかんでいる行の見た目を戻す
 }
@@ -294,7 +206,7 @@ function addFiles(fileList) {
   var files = all.filter(isPdf);
 
   if (files.length === 0) {
-    setStatus(T.noPdf, true);
+    setStatus("PDFファイルがありませんでした。", true);
     return;
   }
 
@@ -313,7 +225,7 @@ function addFiles(fileList) {
   });
 
   var skipped = all.length - files.length;
-  setStatus(T.added(files.length, skipped));
+  setStatus(files.length + "ファイルを追加しました。" + (skipped > 0 ? "（PDF以外の" + skipped + "件は無視しました）" : ""));
   render();
 }
 
@@ -439,15 +351,15 @@ mergeBtn.onclick = function () {
   if (targets.length === 0) return;
 
   mergeBtn.disabled = true;
-  setStatus(T.merging);
+  setStatus("結合しています…");
 
   mergeAll(targets)
     .then(function (bytes) {
       download(bytes, filename());
-      setStatus(T.saved(filename()));
+      setStatus(filename() + " を保存しました。");
     })
     .catch(function (err) {
-      setStatus(T.failed(err.message), true);
+      setStatus("結合に失敗しました：" + err.message, true);
     })
     .then(render);
 };
@@ -470,7 +382,7 @@ async function mergeAll(targets) {
 function filename() {
   var name = outnameEl.value.trim();
   name = name.replace(/\.pdf$/i, "").replace(/[\\\/:*?"<>|]/g, "_");
-  return (name || T.fallbackName) + ".pdf";
+  return (name || "結合資料") + ".pdf";
 }
 
 // ブラウザに保存させる（ここでもファイルは外に出ません）
@@ -483,7 +395,7 @@ function download(bytes, name) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 }
 
-applyLang(lang);
+render();
 </script>
 
 <!-- ===== ここから下は pdf-lib 1.17.1（MIT License, https://github.com/Hopding/pdf-lib）をそのまま埋め込んだもの。編集不要 ===== -->
