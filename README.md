@@ -30,8 +30,6 @@ Web版でもファイルは送信されません。インストールや管理�
 | ファイル | 内容 |
 | --- | --- |
 | `pdf-merge.html` | アプリ本体（pdf-lib 1.17.1 を埋め込み） |
-| `index.html` | GitHub Pagesのトップから本体へ転送 |
-| `start.command` | macOS用の起動スクリプト（任意） |
 | `LICENSE` | ライセンス本文 |
 
 ## ライセンス
